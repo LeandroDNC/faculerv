@@ -292,12 +292,29 @@ function montarLayout(paginaAtiva, titulo, subtitulo, acaoHtml) {
   const btn = document.getElementById('btn-menu');
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
-  const fechar = () => { sidebar.classList.remove('sidebar--open'); overlay.classList.remove('sidebar-overlay--show'); };
+  const fechar = () => {
+    sidebar.classList.remove('sidebar--open');
+    overlay.classList.remove('sidebar-overlay--show');
+    document.body.classList.remove('menu-open');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  btn.setAttribute('aria-controls', 'sidebar');
+  btn.setAttribute('aria-expanded', 'false');
   btn.addEventListener('click', () => {
-    sidebar.classList.toggle('sidebar--open');
-    overlay.classList.toggle('sidebar-overlay--show');
+    const abrir = !sidebar.classList.contains('sidebar--open');
+    sidebar.classList.toggle('sidebar--open', abrir);
+    overlay.classList.toggle('sidebar-overlay--show', abrir);
+    document.body.classList.toggle('menu-open', abrir);
+    btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
   });
   overlay.addEventListener('click', fechar);
+  sidebar.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', fechar));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') fechar();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 860) fechar();
+  });
 }
 
 /* Bloco de estado: loading / vazio / erro */

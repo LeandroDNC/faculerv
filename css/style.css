@@ -44,6 +44,10 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+html, body { min-width: 0; }
+
+body { overflow-x: hidden; }
+
 body {
   font-family: var(--fonte);
   color: var(--cinza-900);
@@ -143,6 +147,8 @@ a { text-decoration: none; color: inherit; }
   min-height: 100vh;
 }
 
+.main, .content, .card, .header__titles, .calc-item, .guia-item { min-width: 0; }
+
 /* ---------------- Header ---------------- */
 .header {
   display: flex;
@@ -177,7 +183,7 @@ a { text-decoration: none; color: inherit; }
 .demo-banner code { background: rgba(255, 255, 255, .6); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
 
 /* ---------------- Conteúdo ---------------- */
-.content { padding: 28px; display: flex; flex-direction: column; gap: 24px; flex: 1; }
+.content { padding: clamp(18px, 2.5vw, 28px); display: flex; flex-direction: column; gap: clamp(18px, 2vw, 24px); flex: 1; }
 
 .secao-titulo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .secao-titulo .icon { width: 22px; height: 22px; color: var(--verde); }
@@ -185,9 +191,9 @@ a { text-decoration: none; color: inherit; }
 
 /* ---------------- Grid ---------------- */
 .grid { display: grid; gap: 18px; }
-.grid--2 { grid-template-columns: repeat(2, 1fr); }
-.grid--3 { grid-template-columns: repeat(3, 1fr); }
-.grid--4 { grid-template-columns: repeat(4, 1fr); }
+.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* ---------------- Cards ---------------- */
 .card {
@@ -196,6 +202,7 @@ a { text-decoration: none; color: inherit; }
   border-radius: var(--raio);
   padding: 20px;
   box-shadow: var(--sombra-sm);
+  min-width: 0;
 }
 
 .card--stat {
@@ -222,7 +229,7 @@ a { text-decoration: none; color: inherit; }
 }
 .card__icon .icon { width: 24px; height: 24px; }
 .card__body { display: flex; flex-direction: column; min-width: 0; }
-.card__value { font-size: 26px; font-weight: 700; line-height: 1.15; color: var(--cinza-900); }
+.card__value { font-size: clamp(22px, 2vw, 26px); font-weight: 700; line-height: 1.15; color: var(--cinza-900); overflow-wrap: anywhere; }
 .card__label { font-size: 13px; color: var(--cinza-500); font-weight: 500; }
 .card__sub { font-size: 11.5px; color: var(--cinza-400); margin-top: 2px; }
 
@@ -645,10 +652,20 @@ a { text-decoration: none; color: inherit; }
    RESPONSIVIDADE
    ============================================================= */
 
+@media (max-width: 1200px) {
+  :root { --sidebar-larg: 232px; }
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .header { padding-inline: 22px; }
+  .content { padding-inline: 22px; }
+  .td-desc { max-width: 220px; }
+}
+
 /* Tablet */
 @media (max-width: 1024px) {
-  .grid--4 { grid-template-columns: repeat(2, 1fr); }
-  .grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guia-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Sidebar recolhível */
@@ -657,25 +674,42 @@ a { text-decoration: none; color: inherit; }
     transform: translateX(-100%);
     transition: transform .25s ease;
     box-shadow: var(--sombra-lg);
+    width: min(280px, calc(100vw - 56px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .sidebar--open { transform: translateX(0); }
   .main { margin-left: 0; }
-  .header__menu { display: inline-flex; }
+  .header__menu { display: inline-flex; flex-shrink: 0; }
+  .header { gap: 12px; }
+  .header__tools { flex-shrink: 0; }
+  .demo-banner { align-items: flex-start; }
+  body.menu-open { overflow: hidden; }
 }
 
 /* Celular */
 @media (max-width: 640px) {
   body { font-size: 14.5px; }
   .content { padding: 18px 16px; gap: 18px; }
-  .header { padding: 14px 16px; }
-  .header__titles h1 { font-size: 18px; }
+  .header { padding: 10px 12px; min-height: 64px; }
+  .header__titles h1 { font-size: clamp(16px, 4.6vw, 18px); line-height: 1.2; }
+  .header__titles p { display: none; }
+  .header__tools { gap: 6px; }
+  .header__tools .btn { padding: 9px 10px; }
+  .header__tools .btn span { display: none; }
   .demo-banner { padding: 10px 16px; }
+  .demo-banner code { display: block; width: fit-content; margin-top: 3px; }
 
-  .grid--2, .grid--3, .grid--4 { grid-template-columns: 1fr; }
-  .guia-lista { grid-template-columns: 1fr; }
+  .grid--2, .grid--3, .grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .guia-lista { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 16px; }
+  .card--stat { gap: 12px; }
+  .card__icon { width: 44px; height: 44px; }
+  .secao-titulo h2 { font-size: 17px; }
 
   .toolbar { flex-direction: column; align-items: stretch; }
-  .busca { max-width: none; }
+  .busca { max-width: none; min-width: 0; width: 100%; }
+  .busca input { min-height: 42px; }
   .chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .chip { flex-shrink: 0; }
 
@@ -685,6 +719,24 @@ a { text-decoration: none; color: inherit; }
 
   .form__linha { grid-template-columns: 1fr; }
   .footer { padding: 18px 16px; }
+
+  .modal { align-items: flex-end; padding: 0; }
+  .modal__box {
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px 16px 0 0;
+  }
+  .modal__head { padding: 16px; }
+  .modal__texto { padding: 16px; }
+  .form { padding: 16px; }
+  .form__acoes { padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .campo input, .campo select, .campo textarea { min-height: 44px; font-size: 16px; }
+  .campo textarea { min-height: 88px; }
+
+  .calc-item { align-items: flex-start; }
+  .calc-item strong { max-width: 58%; overflow-wrap: anywhere; }
+  .guia-item { padding: 16px; }
+  .passo { padding-left: 40px; }
 
   /* Tabela vira cards no mobile */
   .tabela-scroll { overflow: visible; }
@@ -731,4 +783,11 @@ a { text-decoration: none; color: inherit; }
 @media (max-width: 380px) {
   .card__value { font-size: 22px; }
   .gauge__num { font-size: 34px; }
+  .content { padding-inline: 12px; }
+  .header__ajuda { display: none; }
+  .card--stat { align-items: flex-start; }
+  .card__icon { width: 40px; height: 40px; }
+  .tabela tbody td { gap: 8px; padding-inline: 12px; }
+  .form__acoes { flex-direction: column-reverse; }
+  .form__acoes .btn { width: 100%; justify-content: center; }
 }
